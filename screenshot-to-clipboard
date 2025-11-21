@@ -1,0 +1,23 @@
+#!/bin/bash
+# Screenshot → save to temp dir → copy path to clipboard
+
+SAVE_DIR="$HOME/.tmp/clipboard"
+mkdir -p "$SAVE_DIR"
+
+# Delete screenshots older than 1 day
+find "$SAVE_DIR" -name "screenshot_*.png" -type f -mtime +0 -delete
+
+FILENAME="screenshot_$(date +%Y%m%d_%H%M%S).png"
+FILEPATH="$SAVE_DIR/$FILENAME"
+
+# Take screenshot with GNOME (area selection)
+gnome-screenshot -a -f "$FILEPATH"
+
+# Check if screenshot was taken
+if [ -f "$FILEPATH" ]; then
+    # Copy path to clipboard
+    echo -n "$FILEPATH" | xsel -b
+    notify-send "Screenshot saved" "Path copied to clipboard:\n$FILENAME" -t 2000
+else
+    notify-send "Screenshot cancelled" -t 1000
+fi
